@@ -21,7 +21,6 @@ public class DashboardVisualizer {
         // Ensure odometry is updated
         odo.update();
         Pose2D pos = odo.getPosition();
-
         double robotX = pos.getX(DistanceUnit.INCH);
         double robotY = pos.getY(DistanceUnit.INCH);
         double robotHeading = pos.getHeading(AngleUnit.DEGREES);
@@ -29,7 +28,7 @@ public class DashboardVisualizer {
         TelemetryPacket packet = new TelemetryPacket(false);
         Canvas fieldOverlay = packet.fieldOverlay();
 
-        packet.fieldOverlay().drawImage("/images/biobuzz.png", 0, 0, 144, 144);
+        packet.fieldOverlay().drawImage("/images/biobuzzCorrect.png", 0, 0, 144, 144);
 
         // 1. Draw robot body (18x18 inch square)
         fieldOverlay.setStroke("red");
