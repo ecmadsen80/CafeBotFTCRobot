@@ -100,17 +100,30 @@ public class SwerveRobot {
     //======================================================================//
     //***ONLY TO BE USED IN AUTO***//
 
-
-    public void driveAt(double targetAngle, double amount, double speed) {
-        // 1. Record starting position using odometry
+    public void turnRobotTo(double targetAngle) {
+        double[] mults = setWheelAnglesTo(0);
+        podLeft.setDrive(mults[0]);
+        podRight.setDrive(mults[1]);
+        while (podLeft.isBusy() || podRight.isBusy()){};
         odo.update();
         visualizer.update();
-        double robotStartX = odo.getPosX(DistanceUnit.INCH);
-        double robotStartY = odo.getPosY(DistanceUnit.INCH);
+        double currentHeading = odo.getHeading(AngleUnit.DEGREES);
+        double angleError = closestAngle(targetAngle, currentHeading);
+        double turnMult = 1.0;
+        if (Math.abs(angleError) > 90) {
+            turnMult = -1.0;
+            targetAngle = (targetAngle + 180) % 360;
+        }
+        podLeft.setDrive(turnMult);
+        podRight.setDrive(-turnMult);
+        odo.update();
+        while (Math.abs(odo.getHeading(AngleUnit.DEGREES) - targetAngle) > 1.0) {
 
-        double distanceTraveled = 0;
+        }
 
-        // Get current encoder positions for pods
+    }
+
+    public double[] setWheelAnglesTo(double targetAngle) {
         int leftCurrentTicks = podLeft.getMotorAngle();
         int rightCurrentTicks = podRight.getMotorAngle();
 
@@ -144,6 +157,19 @@ public class SwerveRobot {
         // Set pod angles and scaled drive speeds continuously
         podLeft.setAngle((int)((moveLeft / 360.0) * Constants.GOBILDA_ENCODER_TICKS));
         podRight.setAngle((int)((moveRight / 360.0) * Constants.GOBILDA_ENCODER_TICKS));
+        return new double[]{driveMultLeft, driveMultRight};
+    }
+    public void driveAt(double targetAngle, double amount, double speed) {
+        // 1. Record starting position using odometry
+        odo.update();
+        visualizer.update();
+        double robotStartX = odo.getPosX(DistanceUnit.INCH);
+        double robotStartY = odo.getPosY(DistanceUnit.INCH);
+
+        double distanceTraveled = 0;
+
+        // Get current encoder positions for pods
+        double[] mults = setWheelAnglesTo(targetAngle);
         while (podRight.isBusy() || podLeft.isBusy()) {}
 
         // 2. Continuous control loop
@@ -169,11 +195,8 @@ public class SwerveRobot {
                 break;
             }
 
-
-
-
-            podLeft.setDrive(currentSpeed * driveMultLeft);
-            podRight.setDrive(currentSpeed * driveMultRight);
+            podLeft.setDrive(currentSpeed * mults[0]);
+            podRight.setDrive(currentSpeed * mults[1]);
         }
 
         // 3. Stop drive motors cleanly
