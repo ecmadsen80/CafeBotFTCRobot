@@ -19,6 +19,8 @@ public class SwerveRobotTest extends LinearOpMode {
     public void runOpMode() {
         robot.init(hardwareMap, telemetry);
         FtcDashboard dashboard = FtcDashboard.getInstance();
+        com.acmerobotics.dashboard.telemetry.TelemetryPacket packet = new com.acmerobotics.dashboard.telemetry.TelemetryPacket();
+        com.qualcomm.robotcore.hardware.VoltageSensor batteryVoltageSensor = hardwareMap.voltageSensor.iterator().next();
 
         waitForStart();
         robot.setFLowerPos(1.0); //1 = up 0 = down
@@ -27,7 +29,7 @@ public class SwerveRobotTest extends LinearOpMode {
         while (opModeIsActive()) {
 
             robot.driveGamepad(gamepad1);
-            robot.handleFlywheel(gamepad1);
+            robot.handleFlywheel(gamepad2);
             Pose2D pos = robot.getPosition();
 
             double robotX = pos.getX(DistanceUnit.INCH);
@@ -73,7 +75,15 @@ public class SwerveRobotTest extends LinearOpMode {
             }
             robot.setIntakePower(intakePower);
             telemetry.addLine("Driving");
+            telemetry.addData("Flywheel Velocity", robot.getFlywheelVelocity());
+            telemetry.addData("Target RPM", robot.getTargetRPM());
             telemetry.update();
+
+            double flyWheelVelocityToShow = robot.getFlywheelVelocity();
+            double batteryVoltage = batteryVoltageSensor.getVoltage();
+            packet.put("Flywheel Velocity", flyWheelVelocityToShow );
+            packet.put("Battery Voltage", batteryVoltage);
+            dashboard.sendTelemetryPacket(packet);
         }
     }
 }

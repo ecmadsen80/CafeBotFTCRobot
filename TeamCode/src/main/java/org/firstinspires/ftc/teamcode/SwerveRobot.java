@@ -265,7 +265,8 @@ public class SwerveRobot {
 
     public void driveGamepad(Gamepad gamepad) {
         odo.update();
-        visualizer.update();
+        //visualizer.update(); don't really need FTC dashboard while manual driving??
+        // was concerned it was causing the robot to stutter
 
         double lx = gamepad.left_stick_x;
         double ly = -gamepad.left_stick_y;
@@ -334,32 +335,40 @@ public class SwerveRobot {
         podRight.setDrive(Range.clip((magRight / maxMag) * driveMultRight * speedLimit, -speedLimit, speedLimit));
     }
 
-    public void handleFlywheel(Gamepad gamepad1) {
-        if (gamepad1.dpadUpWasPressed()) {
+    public void handleFlywheel(Gamepad gamepad2) {
+        if (gamepad2.dpadUpWasPressed()) {
             targetRPM += 25;
         }
-        if (gamepad1.dpadDownWasPressed()) {
+        if (gamepad2.dpadDownWasPressed()) {
             targetRPM -= 25;
         }
 
-        if (gamepad1.dpadRightWasPressed()) {
+        if (gamepad2.dpadRightWasPressed()) {
             targetRPM += 250;
         }
-        if (gamepad1.dpadLeftWasPressed()) {
+        if (gamepad2.dpadLeftWasPressed()) {
             targetRPM -= 250;
         }
 
-        if (gamepad1.aWasPressed()) {
+        if (gamepad2.aWasPressed()) {
             targetRPM = 0;
         }
 
-        if (gamepad1.rightBumperWasPressed()) {
+        if (gamepad2.rightBumperWasPressed()) {
             targetRPM = (int)Constants.FLYWHEEL_DEFAULT;
         }
 
         double targetTPS = ((targetRPM) / 60.0) * Constants.TICKS_PER_REV;
         voltageCompensatedFlywheel.setTargetVelocity(targetTPS);
         voltageCompensatedFlywheel.update();
+    }
+
+    public double getFlywheelVelocity() { //returns in RPM
+        return (voltageCompensatedFlywheel.getVelocity()/ Constants.TICKS_PER_REV) * 60.0;
+    }
+
+    public double getTargetRPM() {
+        return targetRPM;
     }
 
     public void setFlywheelTarget(int target) {

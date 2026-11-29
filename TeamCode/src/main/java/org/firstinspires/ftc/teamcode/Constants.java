@@ -15,7 +15,7 @@ public class Constants {
     public static final double GOBILDA_ENCODER_TICKS = 751.8;
     public static final double TURN_VELOCITY = 2500;
 
-    public static final double FLYWHEEL_DEFAULT = 2575;
+    public static final double FLYWHEEL_DEFAULT = 2550 ;
     private static final PIDFCoefficients FLYWHEEL_PIDF = new PIDFCoefficients(100, 0.0, 0.0, 10);
 
 }
