@@ -21,7 +21,7 @@ public class SwerveRobotTest extends LinearOpMode {
         FtcDashboard dashboard = FtcDashboard.getInstance();
 
         waitForStart();
-
+        robot.setFLowerPos(1.0); //1 = up 0 = down
         robot.zeroPods(Constants.LEFT_ZERO_POSITION, Constants.RIGHT_ZERO_POSITION);
 
         while (opModeIsActive()) {
@@ -65,6 +65,11 @@ public class SwerveRobotTest extends LinearOpMode {
             }
             else {
                 robot.setGate(0.0);
+            }
+            if (gamepad2.a) {
+                robot.setFLowerPos(0.0);
+            } else {
+                robot.setFLowerPos(1.0);
             }
             robot.setIntakePower(intakePower);
             telemetry.addLine("Driving");

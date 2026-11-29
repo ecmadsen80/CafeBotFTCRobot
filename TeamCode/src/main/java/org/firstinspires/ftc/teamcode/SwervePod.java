@@ -45,6 +45,12 @@ public class SwervePod {
     }
 
     public boolean isBusy() {return turn.isBusy(); }
+    public void setTurnPower(double power) {
+        turn.setPower(power);
+    }
+
+
+
     public void setDrive(double power) {
         drive.setPower(power);
     }

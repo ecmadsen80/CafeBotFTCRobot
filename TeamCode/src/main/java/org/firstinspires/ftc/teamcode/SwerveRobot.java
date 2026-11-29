@@ -28,6 +28,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit
 public class SwerveRobot {
     private SwervePod podLeft = new SwervePod();
     private SwervePod podRight = new SwervePod();
+    private Servo flowerGetter;
     private Intake intake = new Intake();
     private DashboardVisualizer visualizer;
 
@@ -48,6 +49,7 @@ public class SwerveRobot {
         flywheelLeft = hw.get(DcMotorEx.class, "flywheelLeft");
         podLeft.init(hw, "left_turn", "left_drive", "as5600Left");
         podRight.init(hw, "right_turn", "right_drive", "as5600Right");
+        flowerGetter = hw.get(Servo.class, "flower");
         intake.init(hw);
         gate = hw.get(Servo.class, "gate");
         gate.setPosition(0.0);
@@ -76,13 +78,16 @@ public class SwerveRobot {
         odo.update();
 
 
-        odo.setPosition(new Pose2D(DistanceUnit.INCH, 21, 63, AngleUnit.DEGREES, 90)); // On blue side,
+        odo.setPosition(new Pose2D(DistanceUnit.INCH, -63, 21, AngleUnit.DEGREES, 180)); // On blue side,
+        visualizer.update();
         odo.update();
 
         telemetry.addData(">", "Robot Ready.  Press Play.");
         telemetry.update();
     }
-
+    public void setFLowerPos(double pos) {
+        flowerGetter.setPosition(pos);
+    }
     public void zeroPods(double leftZero, double rightZero) {
         telemetry.addLine("Aligning motors...");
         telemetry.update();
@@ -101,26 +106,51 @@ public class SwerveRobot {
     //***ONLY TO BE USED IN AUTO***//
 
     public void turnRobotTo(double targetAngle) {
+
+        // Normalize target
+
+        // Position wheels for rotation
         double[] mults = setWheelAnglesTo(0);
+
         podLeft.setDrive(mults[0]);
         podRight.setDrive(mults[1]);
-        while (podLeft.isBusy() || podRight.isBusy()){};
+
+        while (podLeft.isBusy() || podRight.isBusy()) {}
+
+        // Determine shortest rotation direction
         odo.update();
         visualizer.update();
+
         double currentHeading = odo.getHeading(AngleUnit.DEGREES);
+
         double angleError = closestAngle(targetAngle, currentHeading);
-        double turnMult = 1.0;
-        if (Math.abs(angleError) > 90) {
-            turnMult = -1.0;
-            targetAngle = (targetAngle + 180) % 360;
-        }
-        podLeft.setDrive(turnMult);
-        podRight.setDrive(-turnMult);
-        odo.update();
-        while (Math.abs(odo.getHeading(AngleUnit.DEGREES) - targetAngle) > 1.0) {
+
+        // Adjust direction based on angle error
+        double turnPower = angleError > 0 ? -0.25 : 0.25;
+
+        podLeft.setDrive(turnPower);
+        podRight.setDrive(-turnPower);
+
+        // Continuously monitor heading
+        while (true) {
+
+            odo.update();
+            visualizer.update();
+
+            currentHeading = odo.getHeading(AngleUnit.DEGREES);
+            telemetry.addData("target", targetAngle);
+            telemetry.addData("odo heading", currentHeading);
+
+            telemetry.addData("angle error", Math.abs(targetAngle - currentHeading));
+            telemetry.update();
+            if (Math.abs(targetAngle - currentHeading) <= 1.0) {
+                break;
+            }
 
         }
 
+        podLeft.setDrive(0);
+        podRight.setDrive(0);
     }
 
     public double[] setWheelAnglesTo(double targetAngle) {
@@ -157,6 +187,7 @@ public class SwerveRobot {
         // Set pod angles and scaled drive speeds continuously
         podLeft.setAngle((int)((moveLeft / 360.0) * Constants.GOBILDA_ENCODER_TICKS));
         podRight.setAngle((int)((moveRight / 360.0) * Constants.GOBILDA_ENCODER_TICKS));
+
         return new double[]{driveMultLeft, driveMultRight};
     }
     public void driveAt(double targetAngle, double amount, double speed) {
