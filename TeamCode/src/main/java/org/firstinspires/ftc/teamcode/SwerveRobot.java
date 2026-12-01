@@ -106,49 +106,44 @@ public class SwerveRobot {
     //***ONLY TO BE USED IN AUTO***//
 
     public void turnRobotTo(double targetAngle) {
-
-        // Normalize target
-
         // Position wheels for rotation
         double[] mults = setWheelAnglesTo(0);
-
         podLeft.setDrive(mults[0]);
         podRight.setDrive(mults[1]);
-
         while (podLeft.isBusy() || podRight.isBusy()) {}
 
-        // Determine shortest rotation direction
-        odo.update();
-        visualizer.update();
-
-        double currentHeading = odo.getHeading(AngleUnit.DEGREES);
-
-        double angleError = closestAngle(targetAngle, currentHeading);
-
-        // Adjust direction based on angle error
-        double turnPower = angleError > 0 ? -0.25 : 0.25;
-
-        podLeft.setDrive(turnPower);
-        podRight.setDrive(-turnPower);
-
-        // Continuously monitor heading
-        while (true) {
-
+        // Continuously monitor and correct heading
+        while (!Thread.currentThread().isInterrupted()) {
             odo.update();
             visualizer.update();
 
-            currentHeading = odo.getHeading(AngleUnit.DEGREES);
-            telemetry.addData("target", targetAngle);
-            telemetry.addData("odo heading", currentHeading);
+            double currentHeading = odo.getHeading(AngleUnit.DEGREES);
 
-            telemetry.addData("angle error", Math.abs(targetAngle - currentHeading));
-            telemetry.update();
-            if (Math.abs(targetAngle - currentHeading) <= 1.0) {
+            // Use closestAngle to correctly handle 0/360 degree boundary
+            double angleError = closestAngle(targetAngle, currentHeading);
+
+            // Stop if within 1 degree of target
+            if (Math.abs(angleError) <= 1.0) {
                 break;
             }
 
+            // Dynamic turn power (proportional control slows down as it approaches target, preventing overshoot)
+            double turnPower = Range.clip(angleError * 0.02, -0.4, 0.4);
+            // Ensures a minimum power to overcome friction if error is small but > 1.0
+            if (Math.abs(turnPower) < 0.15) {
+                turnPower = Math.signum(turnPower) * 0.15;
+            }
+
+            podLeft.setDrive(turnPower);
+            podRight.setDrive(-turnPower);
+
+            telemetry.addData("target", targetAngle);
+            telemetry.addData("odo heading", currentHeading);
+            telemetry.addData("angle error", angleError);
+            telemetry.update();
         }
 
+        // Stop motors cleanly
         podLeft.setDrive(0);
         podRight.setDrive(0);
     }
