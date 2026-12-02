@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-
+import com.qualcomm.robotcore.util.ElapsedTime;
 //Take a page out of SLUH's book, by adding a Constants.java file.
 //This will hold all of our important values and will be imported with every OpMode.
 //This way, when we change these values it will change for every OpMode.
@@ -18,4 +18,8 @@ public class Constants {
     public static final double FLYWHEEL_DEFAULT = 2550 ;
     private static final PIDFCoefficients FLYWHEEL_PIDF = new PIDFCoefficients(100, 0.0, 0.0, 10);
 
+    public void WaitForMillis(int millis, ElapsedTime time) {
+        time.reset();
+        while (time.milliseconds() < millis && !Thread.currentThread().isInterrupted()) {}
+    }
 }
