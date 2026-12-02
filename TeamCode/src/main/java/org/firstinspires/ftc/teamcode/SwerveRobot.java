@@ -345,7 +345,7 @@ public class SwerveRobot {
             targetRPM -= 250;
         }
 
-        if (gamepad2.aWasPressed()) {
+        if (gamepad2.leftBumperWasPressed()) {
             targetRPM = 0;
         }
 

@@ -13,8 +13,8 @@ public class VoltageCompensatedFlywheel {
     // Tuning constants (in Volts and ticks/sec)
     // Adjust kV based on your maximum ticks per second for your UltraPlanetary ratio
     private double kV = 0.0039;
-    private double kS = 1.0;
-    private double kP = 0.006;
+    private double kS = 1.1;
+    private double kP = 0.003;
     private double kD = 0.0001;
 
     private double targetVelocity = 0.0;

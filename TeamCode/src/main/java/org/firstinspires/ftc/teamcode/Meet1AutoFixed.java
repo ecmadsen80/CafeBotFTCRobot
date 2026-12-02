@@ -35,6 +35,9 @@ public class Meet1AutoFixed extends LinearOpMode {
     static final double DEADZONE = 0.2;
     static final double TICKS_PER_REV = 28;
 
+    private AbsoluteEncoderDriver encoderLeft;
+    private AbsoluteEncoderDriver encoderRight;
+
     private I2cDeviceSynch as5600Left;
     private I2cDeviceSynch as5600Right;
 
@@ -61,19 +64,12 @@ public class Meet1AutoFixed extends LinearOpMode {
         gate = hardwareMap.get(Servo.class, "gate");
 
 
+
         //Absolute encoder setup code
-        Rev2mDistanceSensor dummySensorL =
-                hardwareMap.get(Rev2mDistanceSensor.class, "as5600Left");
-        Rev2mDistanceSensor dummySensorR =
-                hardwareMap.get(Rev2mDistanceSensor.class, "as5600Right");
-
-        as5600Left = dummySensorL.getDeviceClient();
-        as5600Left.setI2cAddress(I2cAddr.create7bit(AS5600_ADDR));
-        as5600Left.engage();
-
-        as5600Right = dummySensorR.getDeviceClient();
-        as5600Right.setI2cAddress(I2cAddr.create7bit(AS5600_ADDR));
-        as5600Right.engage();
+        encoderLeft = hardwareMap.get(AbsoluteEncoderDriver.class, "as5600Left");
+        encoderRight = hardwareMap.get(AbsoluteEncoderDriver.class, "as5600Right");
+        encoderLeft.update();
+        encoderRight.update();
 
         //Motor Parameter Setup
         leftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -125,16 +121,16 @@ public class Meet1AutoFixed extends LinearOpMode {
 
 
         //Wheel alignment code
-        double currentAngle = getAngle(as5600Left);
-        double zeroAngle = LEFT_ZERO_POSITION;
+        double currentAngle = encoderLeft.getAngle();
+        double zeroAngle = Constants.LEFT_ZERO_POSITION;
         double angleError = ((zeroAngle - currentAngle + 540) % 360) - 180;
         int deltaTicks = (int) Math.round(angleError / 360.0 * GOBILDA_ENCODER_TICKS);
 
         leftTurn.setTargetPosition(leftTurn.getCurrentPosition() - deltaTicks);
         leftTurn.setVelocity(TURN_VELOCITY);
 
-        currentAngle = (getAngle(as5600Right));
-        zeroAngle = RIGHT_ZERO_POSITION;
+        currentAngle = (encoderRight.getAngle());
+        zeroAngle = Constants.RIGHT_ZERO_POSITION;
         angleError = ((zeroAngle - currentAngle + 540) % 360) - 180;
 
         deltaTicks = (int) Math.round(angleError / 360.0 * GOBILDA_ENCODER_TICKS);
@@ -145,12 +141,12 @@ public class Meet1AutoFixed extends LinearOpMode {
 
         while ((leftTurn.isBusy() || rightTurn.isBusy())) {
         telemetry.addLine("Aligning wheels...");
-        telemetry.addData("Goal Position", RIGHT_ZERO_POSITION);
-        telemetry.addData("Actual Right Encoder Position", getAngle(as5600Right));
+        telemetry.addData("Goal Position", Constants.RIGHT_ZERO_POSITION);
+        telemetry.addData("Actual Right Encoder Position", encoderRight.getAngle());
         telemetry.addLine("Right: " + rightTurn.getCurrentPosition());
-        telemetry.addData("Goal Left Position", LEFT_ZERO_POSITION);
+        telemetry.addData("Goal Left Position", Constants.LEFT_ZERO_POSITION);
         telemetry.addLine("Left: " + leftTurn.getCurrentPosition());
-        telemetry.addData("Actual Left Encoder Position", getAngle(as5600Left));
+        telemetry.addData("Actual Left Encoder Position", encoderLeft.getAngle());
         telemetry.update();
     }
 
@@ -169,10 +165,10 @@ public class Meet1AutoFixed extends LinearOpMode {
 
         while (opModeIsActive()) {
 
-            double targetTPS = ((2575) / 60.0) * TICKS_PER_REV;
+            double targetTPS = ((Constants.FLYWHEEL_DEFAULT) / 60.0) * TICKS_PER_REV;
             while (time.time() < 0.5) {
                 lx = 0;
-                ly = 0.5; // Drive forward along Y axis
+                ly = -0.5; // Drive forward along Y axis
                 turn = 0;
 
                 double leftRotationX = 0;
@@ -256,7 +252,7 @@ public class Meet1AutoFixed extends LinearOpMode {
             flywheelRight.setVelocity(0);
             flywheelLeft.setPower(0);
 
-            ly = 0.5;
+            ly = 0;
             // 2. Define Rotation Vectors
             // For a 2-module robot to spin, one wheel points "up/left" and the other "up/right"
             // We'll assume the modules are on the left and right sides.
