@@ -18,7 +18,7 @@ public class Constants {
     public static final double FLYWHEEL_DEFAULT = 2550 ;
     private static final PIDFCoefficients FLYWHEEL_PIDF = new PIDFCoefficients(100, 0.0, 0.0, 10);
 
-    public void WaitForMillis(int millis, ElapsedTime time) {
+    public static void WaitForMillis(int millis, ElapsedTime time) {
         time.reset();
         while (time.milliseconds() < millis && !Thread.currentThread().isInterrupted()) {}
     }
